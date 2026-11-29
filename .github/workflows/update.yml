@@ -50,7 +50,8 @@ jobs:
           OURA_CLIENT_SECRET: ${{ secrets.OURA_CLIENT_SECRET }}
           OURA_REFRESH_TOKEN: ${{ secrets.OURA_REFRESH_TOKEN }}
           GH_SECRETS_PAT:     ${{ secrets.GH_SECRETS_PAT }}
-        run: python scripts/fetch_oura.py
+        # Non-fatal: if Oura auth breaks, keep updating workouts and just flag a warning.
+        run: python scripts/fetch_oura.py || echo "::warning::Oura sync failed - steps not updated (re-run scripts/oura_auth.py if the token is invalid)"
 
       - name: Regenerate calendar
         run: python scripts/generate.py
