@@ -47,7 +47,7 @@
   <div class="card">
     <div class="head">
       <h1 id="title"></h1>
-      <div class="nav"><button id="prev" aria-label="Previous month">&lsaquo;</button><button id="next" aria-label="Next month">&rsaquo;</button></div>
+      <div class="nav"><button id="refresh" aria-label="Refresh data" title="Trigger an update">&#8635;</button><button id="prev" aria-label="Previous month">&lsaquo;</button><button id="next" aria-label="Next month">&rsaquo;</button></div>
     </div>
     <div class="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div><div title="Week goals">&#10003;</div></div>
     <div class="grid" id="grid"></div>
@@ -62,7 +62,7 @@
       <span class="block"><i class="dot" style="background:var(--check)"></i>Week ring (right of Sunday), clockwise from the top: <b>Steps</b> (9k on 6 days) &middot; <b>Strength</b> (3 sessions) &middot; <b>Core</b> (2 days) &middot; <b>Bike</b> (2 days, 20+ min). Pink = met. Center = goals met, or a check when all four are.</span>
     </div>
   </div>
-  <div class="note">Updated __DATE__</div>
+  <div class="note">Updated __DATE__ <span id="refnote"></span></div>
 </div>
 
 <script>
@@ -150,6 +150,37 @@
   document.getElementById('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
   document.getElementById('next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
   render();
+
+  // Manual refresh: triggers the update workflow via the GitHub API. The token is a fine-grained PAT
+  // (Actions: read/write on this repo only) that you paste once; it lives only in this browser's
+  // localStorage and is never part of the page or the repo.
+  const REPO = 'alvergis/fitness-calendar', TOKEN_KEY = 'fc_dispatch_token';
+  const note = document.getElementById('refnote'), btn = document.getElementById('refresh');
+  const say = t => { note.textContent = t; };
+  btn.onclick = async () => {
+    let tok = ''; try { tok = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    if (!tok) {
+      tok = (prompt('Paste a GitHub token with Actions write access to ' + REPO + ' (saved in this browser only):') || '').trim();
+      if (!tok) return;
+    }
+    btn.disabled = true; say('Triggering update…');
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/update.yml/dispatches`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: 'main' }),
+      });
+      if (r.status === 204) {
+        try { localStorage.setItem(TOKEN_KEY, tok); } catch (e) {}
+        say('Update started. Reloading in 2 min…');
+        setTimeout(() => location.reload(), 120000);
+        return;
+      }
+      if (r.status === 401 || r.status === 403 || r.status === 404) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+      say(`Failed (${r.status}). ` + (r.status === 401 ? 'Token rejected; tap to re-enter.' : 'Check the token permissions.'));
+    } catch (e) { say('Network error; try again.'); }
+    btn.disabled = false;
+  };
 </script>
 </body>
 </html>
