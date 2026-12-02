@@ -8,31 +8,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:#ff9ecb; --card:#ffffff; --cell:#f0f0f0; --line:#000000; --off:#b5b5b5; --segoff:#e6e6e6;
-    --text:#000000; --muted:#4a4a4a; --btn:#ffd1e6; --selbg:#ffe0ef;
-    --steps:#0044cc; --strength:#d11a2a; --core:#a04a00; --bike:#00703a; --check:#000000;
+    --bg:#efcdd3; --card:#faf5f2; --cell:#ece6c8; --line:#521011; --ink:#521011; --off:#cfc7a6; --segoff:#e6dfc0;
+    --text:#521011; --muted:#521011; --btn:#8ad0ce; --selbg:#e0f3f0;
+    --steps:#c98a10; --strength:#ec2124; --core:#521011; --bike:#2e8f8f; --check:#106754;
   }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 "Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; padding:16px 12px 40px; }
   button { font:inherit; color:inherit; cursor:pointer; }
-  button:focus-visible { outline:3px solid #000; outline-offset:2px; }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
   .wrap { max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
-  .card { background:var(--card); border:3px solid #000; box-shadow:6px 6px 0 #000; padding:14px; }
+  .card { background:var(--card); border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); padding:14px; }
 
   .top { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 2px; }
   .app { font-size:28px; font-weight:700; line-height:1.1; text-transform:uppercase; }
   .sub { font-size:12px; }
-  .refresh { height:40px; padding:0 16px; display:inline-flex; align-items:center; gap:8px; background:#fff; border:3px solid #000; box-shadow:4px 4px 0 #000; font-size:14px; font-weight:700; }
+  .refresh { height:40px; padding:0 16px; display:inline-flex; align-items:center; gap:8px; background:var(--card); border:3px solid var(--ink); box-shadow:4px 4px 0 var(--ink); font-size:14px; font-weight:700; }
   .refresh span { font-size:18px; line-height:1; }
   .refresh:disabled { opacity:.6; cursor:default; }
 
-  .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:3px solid #000; }
+  .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:3px solid var(--ink); }
   .head h1, .head h2 { font-size:26px; font-weight:700; margin:0; text-transform:uppercase; }
   .titlebtn { display:inline-flex; align-items:center; gap:8px; border:0; background:transparent; padding:0; font-size:26px; font-weight:700; text-transform:uppercase; }
   .titlebtn span { font-size:16px; }
   .nav { display:flex; gap:6px; }
-  .nav button, .pill { background:var(--btn); border:2px solid #000; width:40px; height:36px; font-size:20px; font-weight:700; }
+  .nav button, .pill { background:var(--btn); border:2px solid var(--ink); width:40px; height:36px; font-size:20px; font-weight:700; }
   .pill { width:auto; padding:0 14px; font-size:13px; }
 
   .dow, .row { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)) 40px; gap:4px; }
@@ -40,7 +40,7 @@
   .dow div { text-align:center; font-size:12px; color:var(--muted); text-transform:uppercase; }
   .row { width:100%; margin:0 0 2px; padding:3px; border:0; background:transparent; text-align:left; }
   button.row:hover { background:var(--selbg); }
-  .row.sel { background:var(--selbg); box-shadow:inset 0 0 0 2px #000; }
+  .row.sel { background:var(--selbg); box-shadow:inset 0 0 0 2px var(--ink); }
   .cell { aspect-ratio:1/1.15; background:var(--cell); padding:3px 4px; display:flex; flex-direction:column; justify-content:space-between; }
   .cell.out { opacity:.45; }
   .cell.future { background:transparent; box-shadow:inset 0 0 0 1px var(--off); }
@@ -56,12 +56,12 @@
   .wkchecks { display:flex; align-items:center; justify-content:center; }
   .wkchecks svg { width:38px; height:38px; }
 
-  .legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; padding-top:8px; border-top:2px solid #000; color:var(--muted); font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; padding-top:8px; border-top:2px solid var(--ink); color:var(--muted); font-size:12px; }
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend .block { display:block; }
   .dot { width:10px; height:10px; display:inline-block; }
 
-  .wk-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; color:var(--muted); padding-bottom:6px; border-bottom:3px solid #000; }
+  .wk-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; color:var(--muted); padding-bottom:6px; border-bottom:3px solid var(--ink); }
   .wk-top b { font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
   .wk-big { display:flex; align-items:baseline; gap:10px; margin:10px 0 16px; }
   .wk-big b { font-size:80px; line-height:1; }
@@ -69,7 +69,7 @@
   .wk-goal { margin-bottom:12px; }
   .wk-row { display:flex; justify-content:space-between; align-items:baseline; font-size:15px; margin-bottom:6px; }
   .wk-row .v { color:var(--muted); font-weight:700; }
-  .wk-row .v.done { color:var(--check); }
+  .wk-row .v.done { color:var(--text); }
   .wk-segs { display:flex; gap:4px; }
   .wk-segs i { flex:1; height:12px; background:var(--segoff); }
   .wk-segs.steps i.on { background:var(--steps); }
@@ -78,7 +78,7 @@
   .wk-segs.bike i.on { background:var(--bike); }
 
   .scroll { max-height:calc(100vh - 230px); min-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:18px; padding:3px; }
-  .mon { border-top:2px solid #000; padding-top:10px; }
+  .mon { border-top:2px solid var(--ink); padding-top:10px; }
   .mon:first-child { border-top:0; padding-top:0; }
   .mon h2 { font-size:20px; margin:0 0 8px; text-transform:uppercase; }
 </style>
@@ -110,7 +110,7 @@
         <span>Hollow = steps missed</span>
       </div>
       <div class="legend" style="margin-top:6px;border-top:0;padding-top:0">
-        <span class="block"><i class="dot" style="background:var(--check)"></i>Tap a week to see it above. Week ring (right of Sunday), clockwise from the top: <b>Steps</b> (9k on 6 days) &middot; <b>Strength</b> (3 sessions) &middot; <b>Core</b> (2 days) &middot; <b>Bike</b> (2 days, 20+ min). Black = met. Center = goals met, or a check when all four are.</span>
+        <span class="block"><i class="dot" style="background:var(--check)"></i>Tap a week to see it above. Week ring (right of Sunday), clockwise from the top: <b>Steps</b> (9k on 6 days) &middot; <b>Strength</b> (3 sessions) &middot; <b>Core</b> (2 days) &middot; <b>Bike</b> (2 days, 20+ min). Green = met. Center = goals met, or a check when all four are.</span>
       </div>
     </div>
   </div>
@@ -184,7 +184,7 @@
     const label = met === N ? '&#10003;' : `${met}/${N}`;
     const tip = `Steps ${stepsN}/${STEPS_DAYS} · Strength ${strN}/${STRENGTH_GOAL} · Core ${coreN}/${CORE_GOAL} · Bike ${bikeN}/${BIKE_DAYS}`;
     return `<div class="wkchecks" title="${tip}"><svg viewBox="0 0 40 40" aria-hidden="true">${arcs}` +
-      `<text x="20" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="${met === N ? '#000' : '#4a4a4a'}">${label}</text></svg></div>`;
+      `<text x="20" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="${met === N ? '#106754' : '#521011'}">${label}</text></svg></div>`;
   }
 
   // Progress toward each weekly goal for the selected week, one block per unit (6 / 3 / 2 / 2).
