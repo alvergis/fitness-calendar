@@ -68,10 +68,10 @@ def rows(lines: list[str], header_prefixes: tuple[str, ...]):
 
 
 def parse_days(csv_text: str) -> dict[str, list[int]]:
-    """Return {date: [strength 0/1, core 0/1, bike_minutes]}."""
+    """Return {date: [strength 0/1, core sessions, bike_minutes]}."""
     sections = parse_sections(csv_text)
     strength: set[str] = set()
-    core: set[str] = set()
+    core: dict[str, int] = {}   # date -> number of core sessions
     bike_secs_sessions: dict[str, int] = {}
     bike_secs_cardio: dict[str, int] = {}
 
@@ -97,7 +97,10 @@ def parse_days(csv_text: str) -> dict[str, list[int]]:
         if not kind:
             continue
         date = datetime.fromtimestamp(int(starttime), tz=USER_TZ).strftime("%Y-%m-%d")
-        (strength if kind == "strength" else core).add(date)
+        if kind == "strength":
+            strength.add(date)
+        else:
+            core[date] = core.get(date, 0) + 1
 
     # EXERCISE SET LOGS → duration (seconds) per exercise log id
     set_secs: dict[str, int] = {}
@@ -126,7 +129,7 @@ def parse_days(csv_text: str) -> dict[str, list[int]]:
     for d in sorted(dates):
         # The two bike sources can describe the same entry, so take the larger.
         bike = max(bike_secs_sessions.get(d, 0), bike_secs_cardio.get(d, 0)) // 60
-        result[d] = [int(d in strength), int(d in core), bike]
+        result[d] = [int(d in strength), core.get(d, 0), bike]
     return result
 
 
