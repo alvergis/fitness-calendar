@@ -110,7 +110,7 @@
         <span>Hollow = steps missed</span>
       </div>
       <div class="legend" style="margin-top:6px;border-top:0;padding-top:0">
-        <span class="block"><i class="dot" style="background:var(--check)"></i>Tap a week to see it above. Week ring (right of Sunday), clockwise from the top: <b>Steps</b> (9k on 6 days) &middot; <b>Strength</b> (3 sessions) &middot; <b>Core</b> (2 sessions) &middot; <b>Bike</b> (2 days, 20+ min). Green = met. Center = goals met, or a check when all four are.</span>
+        <span class="block"><i class="dot" style="background:var(--check)"></i>Tap a week to see it above. Week ring (right of Sunday), clockwise from the top: <b>Steps</b> (9k on 6 days) &middot; <b>Strength</b> (3 sessions) &middot; <b>Core</b> (2 sessions) &middot; <b>Bike</b> (2 sessions, 20+ min). Green = met. Center = goals met, or a check when all four are.</span>
       </div>
     </div>
   </div>
@@ -125,13 +125,13 @@
 </div>
 
 <script>
-  // [strength 0/1, core sessions, bike minutes] per date
+  // [strength sessions, core sessions, bike sessions of 20+ min] per date
   const DAYS  = __DAYS__;
   const STEPS = __STEPS__;
 
-  // Per week: 6 days of 9k steps, 3 strength, 2 core sessions, 2 bike days (20+ min)
-  const STEP_GOAL = 9000, BIKE_GOAL = 20;
-  const STEPS_DAYS = 6, STRENGTH_GOAL = 3, CORE_GOAL = 2, BIKE_DAYS = 2;
+  // Per week: 6 days of 9k steps, 3 strength, 2 core sessions, 2 bike sessions (20+ min)
+  const STEP_GOAL = 9000;
+  const STEPS_DAYS = 6, STRENGTH_GOAL = 3, CORE_GOAL = 2, BIKE_SESSIONS = 2;
   const TRACK_START = '2026-10-12';   // week checks and hollow markers begin here (a Monday)
 
   const pad = n => String(n).padStart(2, '0');
@@ -149,7 +149,7 @@
   function info(ds) {
     const [str, core, bike] = DAYS[ds] || [0, 0, 0];
     const steps = STEPS[ds];
-    return { str: !!str, core: Number(core) || 0, bike: bike >= BIKE_GOAL, steps: steps != null && steps >= STEP_GOAL, hasSteps: steps != null };
+    return { str: Number(str) || 0, core: Number(core) || 0, bike: Number(bike) || 0, steps: steps != null && steps >= STEP_GOAL, hasSteps: steps != null };
   }
 
   function marks(ds) {
@@ -158,7 +158,7 @@
     let h = '';
     if (tracked || i.hasSteps && i.steps) h += m('steps', i.steps);
     // Strength, core and bike are weekly goals, so only show them once done.
-    return h + (i.str ? m('str', true) : '') + m('core', true).repeat(Math.min(i.core, 3)) + (i.bike ? m('bike', true) : '');
+    return h + m('str', true).repeat(Math.min(i.str, 3)) + m('core', true).repeat(Math.min(i.core, 3)) + m('bike', true).repeat(Math.min(i.bike, 3));
   }
 
   // Week rows start at the first week we have Oura step data for
@@ -172,17 +172,17 @@
     if (days[0] < FIRST_WEEK || days[0] > TODAY) return '<div class="wkchecks"></div>';   // before data starts / not started
     const inf = days.map(info);
     const stepsN = inf.filter(i => i.steps).length;
-    const strN   = inf.filter(i => i.str).length;
+    const strN   = inf.reduce((a, i) => a + i.str, 0);
     const coreN  = inf.reduce((a, i) => a + i.core, 0);
-    const bikeN  = inf.filter(i => i.bike).length;
-    const segs = [stepsN >= STEPS_DAYS, strN >= STRENGTH_GOAL, coreN >= CORE_GOAL, bikeN >= BIKE_DAYS];   // clockwise from top
+    const bikeN  = inf.reduce((a, i) => a + i.bike, 0);
+    const segs = [stepsN >= STEPS_DAYS, strN >= STRENGTH_GOAL, coreN >= CORE_GOAL, bikeN >= BIKE_SESSIONS];   // clockwise from top
     const N = segs.length, R = 16, C = 2 * Math.PI * R, GAP = 4, LEN = (C - N * GAP) / N;
     const arcs = segs.map((on, i) =>
       `<circle cx="20" cy="20" r="${R}" fill="none" stroke="${on ? 'var(--check)' : 'var(--off)'}" stroke-width="5" ` +
       `stroke-dasharray="${LEN} ${C - LEN}" stroke-dashoffset="${-i * (LEN + GAP)}" transform="rotate(-90 20 20)"/>`).join('');
     const met = segs.filter(Boolean).length;
     const label = met === N ? '&#10003;' : `${met}/${N}`;
-    const tip = `Steps ${stepsN}/${STEPS_DAYS} · Strength ${strN}/${STRENGTH_GOAL} · Core ${coreN}/${CORE_GOAL} · Bike ${bikeN}/${BIKE_DAYS}`;
+    const tip = `Steps ${stepsN}/${STEPS_DAYS} · Strength ${strN}/${STRENGTH_GOAL} · Core ${coreN}/${CORE_GOAL} · Bike ${bikeN}/${BIKE_SESSIONS}`;
     return `<div class="wkchecks" title="${tip}"><svg viewBox="0 0 40 40" aria-hidden="true">${arcs}` +
       `<text x="20" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="${met === N ? '#106754' : '#521011'}">${label}</text></svg></div>`;
   }
@@ -193,9 +193,9 @@
     const inf = [...Array(7)].map((_, k) => iso(addDays(mon, k))).filter(d => d <= TODAY).map(info);
     const goals = [
       { cls: 'steps', label: 'Days at 9k steps', n: inf.filter(i => i.steps).length, goal: STEPS_DAYS },
-      { cls: 'str',   label: 'Strength',         n: inf.filter(i => i.str).length,   goal: STRENGTH_GOAL },
+      { cls: 'str',   label: 'Strength sessions', n: inf.reduce((a, i) => a + i.str, 0),   goal: STRENGTH_GOAL },
       { cls: 'core',  label: 'Core sessions',    n: inf.reduce((a, i) => a + i.core, 0),  goal: CORE_GOAL },
-      { cls: 'bike',  label: 'Bike days',        n: inf.filter(i => i.bike).length,  goal: BIKE_DAYS },
+      { cls: 'bike',  label: 'Bike sessions',    n: inf.reduce((a, i) => a + i.bike, 0),  goal: BIKE_SESSIONS },
     ];
     const met = goals.filter(g => g.n >= g.goal).length;
     const left = 6 - ((parse(TODAY).getDay() + 6) % 7);

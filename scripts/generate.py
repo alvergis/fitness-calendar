@@ -20,6 +20,7 @@ TEMPLATE = ROOT / "template.html"
 OUT      = ROOT / "index.html"
 
 STATIONARY_BIKE_EID = "318"
+BIKE_MIN_SECS = 20 * 60   # a bike session counts at 20+ minutes
 
 
 def routine_kind(name: str) -> str | None:
@@ -68,12 +69,12 @@ def rows(lines: list[str], header_prefixes: tuple[str, ...]):
 
 
 def parse_days(csv_text: str) -> dict[str, list[int]]:
-    """Return {date: [strength 0/1, core sessions, bike_minutes]}."""
+    """Return {date: [strength sessions, core sessions, bike sessions of 20+ min]}."""
     sections = parse_sections(csv_text)
-    strength: set[str] = set()
+    strength: dict[str, int] = {}
     core: dict[str, int] = {}   # date -> number of core sessions
-    bike_secs_sessions: dict[str, int] = {}
-    bike_secs_cardio: dict[str, int] = {}
+    bike_secs_sessions: dict[str, list[int]] = {}   # date -> seconds per session
+    bike_secs_cardio: dict[str, list[int]] = {}
 
     # ROUTINES → day _id → kind
     day_kind: dict[str, str] = {}
@@ -98,7 +99,7 @@ def parse_days(csv_text: str) -> dict[str, list[int]]:
             continue
         date = datetime.fromtimestamp(int(starttime), tz=USER_TZ).strftime("%Y-%m-%d")
         if kind == "strength":
-            strength.add(date)
+            strength[date] = strength.get(date, 0) + 1
         else:
             core[date] = core.get(date, 0) + 1
 
@@ -114,7 +115,7 @@ def parse_days(csv_text: str) -> dict[str, list[int]]:
     for _, row in rows(sections.get("EXERCISE LOGS", []), ("USERID,",)):
         if row.get("eid") == STATIONARY_BIKE_EID and row.get("mydate"):
             d = row["mydate"]
-            bike_secs_sessions[d] = bike_secs_sessions.get(d, 0) + set_secs.get(row.get("_id", ""), 0)
+            bike_secs_sessions.setdefault(d, []).append(set_secs.get(row.get("_id", ""), 0))
 
     # CARDIO LOGS (older format) → stationary bike
     for _, row in rows(sections.get("CARDIO LOGS", []), ("row_id,",)):
@@ -122,14 +123,17 @@ def parse_days(csv_text: str) -> dict[str, list[int]]:
             dur = row.get("duration", "")
             if dur.isdigit():
                 d = row["mydate"]
-                bike_secs_cardio[d] = bike_secs_cardio.get(d, 0) + int(dur)
+                bike_secs_cardio.setdefault(d, []).append(int(dur))
 
     dates = set(strength) | set(core) | set(bike_secs_sessions) | set(bike_secs_cardio)
     result: dict[str, list[int]] = {}
     for d in sorted(dates):
-        # The two bike sources can describe the same entry, so take the larger.
-        bike = max(bike_secs_sessions.get(d, 0), bike_secs_cardio.get(d, 0)) // 60
-        result[d] = [int(d in strength), core.get(d, 0), bike]
+        # The two bike sources can describe the same entry, so take the larger count.
+        bike = max(
+            sum(1 for x in bike_secs_sessions.get(d, []) if x >= BIKE_MIN_SECS),
+            sum(1 for x in bike_secs_cardio.get(d, []) if x >= BIKE_MIN_SECS),
+        )
+        result[d] = [strength.get(d, 0), core.get(d, 0), bike]
     return result
 
 
