@@ -23,7 +23,7 @@ import requests
 REPO = "alvergis/fitness-calendar"
 PORT = 8765
 REDIRECT = f"http://localhost:{PORT}/callback"
-SCOPE = "daily"
+SCOPE = "daily personal"  # Oura's new auth server grants nothing usable for "daily" alone
 
 
 def set_secret(name: str, value: str) -> None:
